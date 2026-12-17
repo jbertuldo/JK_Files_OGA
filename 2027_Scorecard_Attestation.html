@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027 Scorecard Updates: Attestation</title>
+<style>
+:root{--bg:#f3f4f6;--card:#fff;--fg:#1f2937;--mut:#6b7280;--bd:#d1d5db;--ac:#0f6cbd;--ac2:#e8f1fb;--ok:#107c10}
+@media(prefers-color-scheme:dark){:root{--bg:#141821;--card:#1f2430;--fg:#e5e7eb;--mut:#9ca3af;--bd:#3b4252;--ac:#4a9be0;--ac2:#27364a;--ok:#6ccb5f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Segoe UI,system-ui,sans-serif;padding:16px}
+.wrap{max-width:760px;margin:0 auto;background:var(--card);padding:20px;border-radius:12px}
+h1{font-size:22px;margin:0 0 4px}
+h2{font-size:16px;margin:22px 0 8px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 10px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1 1 180px;padding:12px;border:1px solid var(--bd);background:transparent;color:var(--fg);border-radius:8px;cursor:pointer;font-weight:600;font-size:15px}
+.seg button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+details{border:1px solid var(--bd);border-radius:8px;padding:10px 12px;margin:8px 0}
+summary{cursor:pointer;font-weight:600;font-size:14px}
+details p{margin:8px 0 0;font-size:13px}
+.ba{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}
+.chip{padding:3px 10px;border-radius:999px;background:var(--ac2)}
+.bar{display:flex;height:28px;border-radius:6px;overflow:hidden;margin:6px 0}
+.bar span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;overflow:hidden;border-right:1px solid #fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px;border-bottom:1px solid var(--bd)}
+input[type=number]{width:110px;padding:5px 7px;border:1px solid var(--bd);border-radius:6px;background:transparent;color:var(--fg)}
+.score{font-size:28px;font-weight:700}
+.meter{height:10px;background:var(--ac2);border-radius:6px;overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;background:var(--ac);width:0}
+.go{padding:10px 16px;border:0;border-radius:8px;background:var(--ac);color:#fff;font-weight:600;cursor:pointer;font-size:14px;text-decoration:none;display:inline-block}
+.go.off{opacity:.45;cursor:not-allowed;pointer-events:none}
+.note{font-size:12px;color:var(--mut);margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<h1>2027 Scorecard Updates: Attestation</h1>
+<p class="sub">Effective January 1, 2027. Pick your LOB, review the changes, try the calculator, then acknowledge.</p>
+
+<div class="seg" role="group" aria-label="Select your LOB">
+<button type="button" data-l="core" class="on" aria-pressed="true">M&amp;R Core Inbound</button>
+<button type="button" data-l="group" aria-pressed="false">Group Inbound</button>
+</div>
+
+<h2>1. What is changing</h2>
+<details open>
+<summary>FCR 72 becomes FCR 36</summary>
+<div class="ba"><span class="chip">Before: FCR 72, goal 86%</span><span>&rarr;</span><span class="chip">After: FCR 36, goal 97%</span></div>
+<p>Scored in whole points only (1 to 5). Results from 80% to 96.99% earn 2 points. Reaching 97% earns 3 points.</p>
+</details>
+<details>
+<summary>Remarks column removed</summary>
+<p>The Reduced by 5% and Added flags no longer appear on the scorecard.</p>
+</details>
+<details id="grpnote" style="display:none">
+<summary>Group only: Release Rate tiers corrected</summary>
+<p>The top tiers now read 65% to 69.99% (4 pts) and 70% or higher (5 pts). An earlier draft listed 65.01% and 65.02%.</p>
+</details>
+
+<h2>2. How your score is built</h2>
+<div class="bar" id="bar"></div>
+<p class="sub">Blue = Quality (55%). Green = Reducing Member Effort (45%).</p>
+<table><thead><tr><th>KPI</th><th>Weight</th><th>Goal (3 pts)</th></tr></thead><tbody id="goals"></tbody></table>
+
+<h2>3. Try it: estimate a weighted score</h2>
+<p class="sub">Defaults are the goals. Change a result to see the points move. This is an estimate and does not include bonuses or penalties.</p>
+<table><thead><tr><th>KPI</th><th>Result</th><th>Pts</th></tr></thead><tbody id="calc"></tbody></table>
+<div style="margin-top:10px" aria-live="polite"><span class="score" id="score"></span> <span class="sub" id="verdict"></span></div>
+<div class="meter"><i id="meter"></i></div>
+
+<h2>4. Acknowledge</h2>
+<label><input type="checkbox" id="chk"> I have read and understood the 2027 GCO PMG Scorecard updates effective January 1, 2027 for <b id="lobname"></b>. I acknowledge my responsibilities and the guidelines stated above.</label>
+<div style="margin:12px 0">
+<a class="go off" id="formbtn" href="#" target="_blank" rel="noopener">Continue to the official attestation form</a>
+</div>
+<p class="note">Your acknowledgment is recorded only when you submit the official form. Nothing on this page is saved or sent.</p>
+</div>
+
+<script>
+var FORM_URL = "https://forms.cloud.microsoft/r/V1CbgMEAkJ";
+(function(){
+var R=document.getElementById('app'),lob='core';
+var NM={core:'M&R Core Inbound',group:'Group Inbound'};
+var K=[['ues','UES (Composite)',20,'%','UES'],['nps','NPS',25,'','NPS'],['ccq','CCQ',10,'%','CCQ'],['fcr','FCR 36',10,'%','FCR'],['tr','Overall Transfer Rate (lower is better)',10,'%','Xfer'],['rel','Release Rate',15,'%','Rel'],['off','Offer Rate',10,'%','Offer']];
+var G={core:{ues:94,nps:80,ccq:86,fcr:97,tr:11,rel:60,off:80},group:{ues:94,nps:82,ccq:89,fcr:97,tr:11,rel:60,off:80}};
+var T={ues:[[97,5],[96,4.5],[95.5,4],[95,3.5],[94,3],[92,2.5],[90,2],[0,1]],
+nps:{core:[[85,5],[83,4.5],[82,4],[81,3.5],[80,3],[77,2.5],[71.01,2],[-999,1]],group:[[87,5],[85,4.5],[84,4],[83,3.5],[82,3],[79,2.5],[73.01,2],[-999,1]]},
+ccq:{core:[[88,5],[87,4.5],[86.5,4],[86.25,3.5],[86,3],[84,2.5],[82,2],[0,1]],group:[[91,5],[90,4.5],[89.5,4],[89.25,3.5],[89,3],[87,2.5],[85,2],[0,1]]},
+fcr:[[99,5],[98,4],[97,3],[80,2],[0,1]],
+tr:[[9,5],[10,4],[11,3],[15,2],[9999,1]],
+rel:[[70,5],[65,4],[60,3],[50,2],[0,1]],
+off:[[94,5],[87,4],[80,3],[70,2],[0,1]]};
+function $(s){return R.querySelector(s);}
+function tiers(k){return(k==='nps'||k==='ccq')?T[k][lob]:T[k];}
+function pts(k,v){var t=tiers(k);for(var i=0;i<t.length;i++){if(k==='tr'?v<=t[i][0]:v>=t[i][0])return t[i][1];}return 1;}
+function bar(){var cl=['#0b4f8a','#0f6cbd','#2a78c4','#0a5c53','#0e7a6e','#0b6b5f','#14806f'],h='';
+K.forEach(function(x,i){h+='<span style="flex:'+x[2]+';background:'+cl[i]+'">'+x[4]+'</span>';});$('#bar').innerHTML=h;}
+function goals(){var h='';K.forEach(function(x){h+='<tr><td>'+x[1]+'</td><td>'+x[2]+'%</td><td><b>'+G[lob][x[0]]+x[3]+'</b></td></tr>';});$('#goals').innerHTML=h;}
+function buildCalc(){var h='';K.forEach(function(x){h+='<tr><td><label for="in_'+x[0]+'">'+x[1]+'</label></td><td><input type="number" step="0.01" min="0" id="in_'+x[0]+'" value="'+G[lob][x[0]]+'"> '+x[3]+'</td><td id="p_'+x[0]+'"></td></tr>';});$('#calc').innerHTML=h;}
+function calc(){var s=0,ok=true;
+K.forEach(function(x){var v=parseFloat($('#in_'+x[0]).value),c=$('#p_'+x[0]);
+if(isNaN(v)||v<0){c.textContent='-';ok=false;}else{var p=pts(x[0],v);c.textContent=p;s+=p*x[2]/100;}});
+$('#score').textContent=ok?s.toFixed(2)+' / 5':'--';
+$('#verdict').textContent=ok?(s>=3?'At or above the 3.00 goal':'Below the 3.00 goal'):'Enter a result for every KPI';
+$('#meter').style.width=(ok?Math.min(100,s/5*100):0)+'%';}
+function setBtn(){var b=$('#formbtn'),on=$('#chk').checked;
+if(on&&FORM_URL){b.classList.remove('off');b.href=FORM_URL;}else{b.classList.add('off');b.href='#';}}
+function setLob(l){lob=l;
+R.querySelectorAll('.seg button').forEach(function(b){var on=b.getAttribute('data-l')===l;b.className=on?'on':'';b.setAttribute('aria-pressed',on?'true':'false');});
+$('#lobname').textContent=NM[l];
+$('#grpnote').style.display=(l==='group')?'':'none';
+goals();buildCalc();calc();}
+R.querySelectorAll('.seg button').forEach(function(b){b.addEventListener('click',function(){setLob(b.getAttribute('data-l'));});});
+R.addEventListener('input',function(e){if((e.target.id||'').indexOf('in_')===0)calc();});
+$('#chk').addEventListener('change',setBtn);
+bar();setLob('core');setBtn();
+})();
+</script>
+</body>
+</html>
