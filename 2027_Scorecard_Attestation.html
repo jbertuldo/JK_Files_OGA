@@ -1,6 +1,4 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
+<html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>2027 Scorecard Updates: Attestation</title>
@@ -42,37 +40,34 @@ input[type=number]{width:110px;padding:5px 7px;border:1px solid var(--bd);border
 
 <div class="seg" role="group" aria-label="Select your LOB">
 <button type="button" data-l="core" class="on" aria-pressed="true">M&amp;R Core Inbound</button>
-<button type="button" data-l="group" aria-pressed="false">Group Inbound</button>
+<button type="button" data-l="group" aria-pressed="false" class="">Group Inbound</button>
 </div>
 
 <h2>1. What is changing</h2>
-<details open>
+<details open="">
 <summary>FCR 72 becomes FCR 36</summary>
-<div class="ba"><span class="chip">Before: FCR 72, goal 86%</span><span>&rarr;</span><span class="chip">After: FCR 36, goal 97%</span></div>
+<div class="ba"><span class="chip">Before: FCR 72, goal 86%</span><span>→</span><span class="chip">After: FCR 36, goal 97%</span></div>
 <p>Scored in whole points only (1 to 5). Results from 80% to 96.99% earn 2 points. Reaching 97% earns 3 points.</p>
 </details>
-<details>
-<summary>Remarks column removed</summary>
-<p>The Reduced by 5% and Added flags no longer appear on the scorecard.</p>
-</details>
+
 <details id="grpnote" style="display:none">
 <summary>Group only: Release Rate tiers corrected</summary>
 <p>The top tiers now read 65% to 69.99% (4 pts) and 70% or higher (5 pts). An earlier draft listed 65.01% and 65.02%.</p>
 </details>
 
 <h2>2. How your score is built</h2>
-<div class="bar" id="bar"></div>
+<div class="bar" id="bar"><span style="flex:20;background:#0b4f8a">UES</span><span style="flex:25;background:#0f6cbd">NPS</span><span style="flex:10;background:#2a78c4">CCQ</span><span style="flex:10;background:#0a5c53">FCR</span><span style="flex:10;background:#0e7a6e">Xfer</span><span style="flex:15;background:#0b6b5f">Rel</span><span style="flex:10;background:#14806f">Offer</span></div>
 <p class="sub">Blue = Quality (55%). Green = Reducing Member Effort (45%).</p>
-<table><thead><tr><th>KPI</th><th>Weight</th><th>Goal (3 pts)</th></tr></thead><tbody id="goals"></tbody></table>
+<table><thead><tr><th>KPI</th><th>Weight</th><th>Goal (3 pts)</th></tr></thead><tbody id="goals"><tr><td>UES (Composite)</td><td>20%</td><td><b>94%</b></td></tr><tr><td>NPS</td><td>25%</td><td><b>80</b></td></tr><tr><td>CCQ</td><td>10%</td><td><b>86%</b></td></tr><tr><td>FCR 36</td><td>10%</td><td><b>97%</b></td></tr><tr><td>Overall Transfer Rate (lower is better)</td><td>10%</td><td><b>11%</b></td></tr><tr><td>Release Rate</td><td>15%</td><td><b>60%</b></td></tr><tr><td>Offer Rate</td><td>10%</td><td><b>80%</b></td></tr></tbody></table>
 
 <h2>3. Try it: estimate a weighted score</h2>
 <p class="sub">Defaults are the goals. Change a result to see the points move. This is an estimate and does not include bonuses or penalties.</p>
-<table><thead><tr><th>KPI</th><th>Result</th><th>Pts</th></tr></thead><tbody id="calc"></tbody></table>
-<div style="margin-top:10px" aria-live="polite"><span class="score" id="score"></span> <span class="sub" id="verdict"></span></div>
-<div class="meter"><i id="meter"></i></div>
+<table><thead><tr><th>KPI</th><th>Result</th><th>Pts</th></tr></thead><tbody id="calc"><tr><td><label for="in_ues">UES (Composite)</label></td><td><input type="number" step="0.01" min="0" id="in_ues" value="94"> %</td><td id="p_ues">3</td></tr><tr><td><label for="in_nps">NPS</label></td><td><input type="number" step="0.01" min="0" id="in_nps" value="80"> </td><td id="p_nps">3</td></tr><tr><td><label for="in_ccq">CCQ</label></td><td><input type="number" step="0.01" min="0" id="in_ccq" value="86"> %</td><td id="p_ccq">3</td></tr><tr><td><label for="in_fcr">FCR 36</label></td><td><input type="number" step="0.01" min="0" id="in_fcr" value="97"> %</td><td id="p_fcr">3</td></tr><tr><td><label for="in_tr">Overall Transfer Rate (lower is better)</label></td><td><input type="number" step="0.01" min="0" id="in_tr" value="11"> %</td><td id="p_tr">3</td></tr><tr><td><label for="in_rel">Release Rate</label></td><td><input type="number" step="0.01" min="0" id="in_rel" value="60"> %</td><td id="p_rel">3</td></tr><tr><td><label for="in_off">Offer Rate</label></td><td><input type="number" step="0.01" min="0" id="in_off" value="80"> %</td><td id="p_off">3</td></tr></tbody></table>
+<div style="margin-top:10px" aria-live="polite"><span class="score" id="score">3.00 / 5</span> <span class="sub" id="verdict">At or above the 3.00 goal</span></div>
+<div class="meter"><i id="meter" style="width: 60%;"></i></div>
 
 <h2>4. Acknowledge</h2>
-<label><input type="checkbox" id="chk"> I have read and understood the 2027 GCO PMG Scorecard updates effective January 1, 2027 for <b id="lobname"></b>. I acknowledge my responsibilities and the guidelines stated above.</label>
+<label><input type="checkbox" id="chk"> I have read and understood the 2027 GCO PMG Scorecard updates effective January 1, 2027 for <b id="lobname">M&amp;R Core Inbound</b>. I acknowledge my responsibilities and the guidelines stated above.</label>
 <div style="margin:12px 0">
 <a class="go off" id="formbtn" href="#" target="_blank" rel="noopener">Continue to the official attestation form</a>
 </div>
@@ -119,5 +114,6 @@ $('#chk').addEventListener('change',setBtn);
 bar();setLob('core');setBtn();
 })();
 </script>
-</body>
-</html>
+
+
+</body></html>
